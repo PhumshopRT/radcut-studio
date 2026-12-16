@@ -389,24 +389,25 @@ function drawStickyProjectionTag(
   pal: ThemePalette
 ): void {
   const u = Math.min(w, h) / 1080;
+  const isVertical = h > w;
   const enter = springOut(videoLocalTime / 0.4, project.motionStyle.snappiness);
   const title = (project.specs.projectionName || 'POSITION').toUpperCase();
   const sub = project.specs.cr ? `CR: ${project.specs.cr}` : project.specs.region;
 
-  ctx.font = `700 ${Math.round(28 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
+  ctx.font = `700 ${Math.round(25 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
   const titleW = ctx.measureText(title).width;
-  ctx.font = `500 ${Math.round(19 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+  ctx.font = `500 ${Math.round(17 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
   const subW = ctx.measureText(sub).width;
 
-  const boxW = Math.min(w * 0.44, Math.max(titleW, subW) + 64 * u);
-  const boxH = 88 * u;
-  const x = 44 * u;
-  const y = 52 * u;
+  const boxW = Math.min(isVertical ? w * 0.46 : w * 0.23, Math.max(titleW, subW) + 56 * u);
+  const boxH = 78 * u;
+  const x = 40 * u;
+  const y = 38 * u;
 
   ctx.save();
   ctx.translate(x + boxW / 2, y + boxH / 2);
-  ctx.rotate(project.motionStyle.paperTilt ? -0.024 : 0);
-  const slideY = (1 - enter) * -36 * u;
+  ctx.rotate(project.motionStyle.paperTilt ? -0.022 : 0);
+  const slideY = (1 - enter) * -32 * u;
   ctx.translate(0, slideY);
   ctx.globalAlpha = clamp01(enter * 1.2);
 
@@ -421,18 +422,18 @@ function drawStickyProjectionTag(
   // Red thumbtack pin
   ctx.fillStyle = pal.terracotta;
   ctx.beginPath();
-  ctx.arc(-boxW / 2 + 22 * u, -boxH / 2 + 24 * u, 6 * u, 0, Math.PI * 2);
+  ctx.arc(-boxW / 2 + 20 * u, -boxH / 2 + 22 * u, 5.5 * u, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = pal.stickyInk;
-  ctx.font = `700 ${Math.round(28 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
-  ctx.fillText(title, -boxW / 2 + 38 * u, -13 * u, boxW - 54 * u);
+  ctx.font = `700 ${Math.round(25 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
+  ctx.fillText(title, -boxW / 2 + 34 * u, -12 * u, boxW - 48 * u);
 
   ctx.fillStyle = 'rgba(28, 23, 18, 0.78)';
-  ctx.font = `500 ${Math.round(19 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
-  ctx.fillText(sub, -boxW / 2 + 22 * u, 20 * u, boxW - 38 * u);
+  ctx.font = `500 ${Math.round(17 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+  ctx.fillText(sub, -boxW / 2 + 20 * u, 18 * u, boxW - 36 * u);
   ctx.restore();
 }
 
@@ -455,19 +456,20 @@ function drawReferencePolaroid(
   const enter = springOut(localT / 0.42, project.motionStyle.snappiness);
   const exit = remaining < 0.24 ? easeOutCubic(remaining / 0.24) : 1;
 
-  const cardW = isVertical ? w * 0.44 : w * 0.28;
-  const framePad = 14 * u;
+  // Strictly kept inside top-right <= 24% height (9:16) or right rail >= 73% width (16:9)
+  const cardW = isVertical ? w * 0.38 : w * 0.24;
+  const framePad = 12 * u;
   const imgW = cardW - framePad * 2;
-  const imgH = isVertical ? imgW * 1.08 : imgW * 0.88;
-  const footerH = 104 * u;
+  const imgH = imgW * 0.78;
+  const footerH = 76 * u;
   const cardH = framePad + imgH + footerH;
 
-  const cardX = w - (isVertical ? 42 * u : 52 * u) - cardW;
-  const cardY = isVertical ? 54 * u : 48 * u;
+  const cardX = w - (isVertical ? 38 * u : 40 * u) - cardW;
+  const cardY = 38 * u;
 
   ctx.save();
   ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
-  ctx.rotate(project.motionStyle.paperTilt ? 0.026 : 0);
+  ctx.rotate(project.motionStyle.paperTilt ? 0.024 : 0);
   const scale = (0.86 + 0.14 * enter) * (0.94 + 0.06 * exit);
   ctx.scale(scale, scale);
   ctx.globalAlpha = clamp01(enter * 1.3) * exit;
@@ -499,32 +501,32 @@ function drawReferencePolaroid(
       const rx = imgX + overlay.pinX * imgW;
       const ry = imgY + overlay.pinY * imgH;
       const ringProg = expoOut((localT - 0.18) / 0.45);
-      const radius = (22 + (1 - ringProg) * 14) * u;
+      const radius = (20 + (1 - ringProg) * 12) * u;
 
       ctx.strokeStyle = pal.terracotta;
-      ctx.lineWidth = 3.5 * u;
+      ctx.lineWidth = 3.2 * u;
       ctx.beginPath();
       ctx.arc(rx, ry, radius, 0, Math.PI * 2 * ringProg);
       ctx.stroke();
 
       ctx.strokeStyle = pal.stickyYellow;
-      ctx.lineWidth = 2 * u;
+      ctx.lineWidth = 1.8 * u;
       ctx.beginPath();
-      ctx.moveTo(rx - 14 * u, ry);
-      ctx.lineTo(rx + 14 * u, ry);
-      ctx.moveTo(rx, ry - 14 * u);
-      ctx.lineTo(rx, ry + 14 * u);
+      ctx.moveTo(rx - 12 * u, ry);
+      ctx.lineTo(rx + 12 * u, ry);
+      ctx.moveTo(rx, ry - 12 * u);
+      ctx.lineTo(rx, ry + 12 * u);
       ctx.stroke();
 
       ctx.fillStyle = pal.terracotta;
       ctx.beginPath();
-      ctx.arc(rx, ry, 4.5 * u, 0, Math.PI * 2);
+      ctx.arc(rx, ry, 4 * u, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   } else {
     ctx.fillStyle = '#8C847A';
-    ctx.font = `500 ${Math.round(20 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+    ctx.font = `500 ${Math.round(18 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('ยังไม่ได้เลือกรูปประกอบ', imgX + imgW / 2, imgY + imgH / 2);
@@ -532,13 +534,13 @@ function drawReferencePolaroid(
 
   // Pinned top badge ("CR TARGET" or "จากสไลด์เรียน")
   const badgeText = (overlay.badgeText || 'REFERENCE').toUpperCase();
-  ctx.font = `700 ${Math.round(18 * u)}px "${project.fontConfig.monoFont}", monospace`;
-  const bw = Math.min(cardW * 0.78, ctx.measureText(badgeText).width + 28 * u);
-  const bh = 34 * u;
+  ctx.font = `700 ${Math.round(16 * u)}px "${project.fontConfig.monoFont}", monospace`;
+  const bw = Math.min(cardW * 0.82, ctx.measureText(badgeText).width + 24 * u);
+  const bh = 30 * u;
   const isCr = /cr|target|ระวัง/i.test(badgeText);
   ctx.save();
-  ctx.translate(-cardW / 2 + framePad + bw / 2 + 6 * u, imgY - 4 * u);
-  ctx.rotate(project.motionStyle.paperTilt ? -0.04 : 0);
+  ctx.translate(-cardW / 2 + framePad + bw / 2 + 4 * u, imgY - 2 * u);
+  ctx.rotate(project.motionStyle.paperTilt ? -0.036 : 0);
   drawRoundedRectPath(ctx, -bw / 2, -bh / 2, bw, bh, 5 * u);
   ctx.fillStyle = isCr ? pal.terracotta : pal.stickyYellow;
   ctx.fill();
@@ -549,17 +551,17 @@ function drawReferencePolaroid(
   ctx.restore();
 
   // Caption title & body in Polaroid bottom margin
-  const capX = -cardW / 2 + framePad + 4 * u;
-  const capY = imgY + imgH + 34 * u;
+  const capX = -cardW / 2 + framePad + 2 * u;
+  const capY = imgY + imgH + 28 * u;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = pal.paperInk;
-  ctx.font = `700 ${Math.round(26 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
-  ctx.fillText(overlay.title || project.specs.projectionName, capX, capY, imgW - 8 * u);
+  ctx.font = `700 ${Math.round(22 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
+  ctx.fillText(overlay.title || project.specs.projectionName, capX, capY, imgW - 4 * u);
 
   ctx.fillStyle = pal.paperMuted;
-  ctx.font = `500 ${Math.round(20 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
-  ctx.fillText(overlay.body || '', capX, capY + 34 * u, imgW - 8 * u);
+  ctx.font = `500 ${Math.round(17 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+  ctx.fillText(overlay.body || '', capX, capY + 26 * u, imgW - 4 * u);
 
   ctx.restore();
 }
@@ -583,7 +585,6 @@ function drawTechSpecCard(
   const enter = springOut(localT / 0.42, project.motionStyle.snappiness);
   const exit = remaining < 0.24 ? easeOutCubic(remaining / 0.24) : 1;
 
-  const cardW = isVertical ? w * 0.56 : w * 0.28;
   const rows: Array<{ key: string; label: string; value: string }> = [
     { key: 'kvp', label: 'kVp', value: project.specs.kvp },
     { key: 'mas', label: 'mAs', value: project.specs.mas },
@@ -591,71 +592,125 @@ function drawTechSpecCard(
     { key: 'cr', label: 'CR', value: project.specs.cr },
     { key: 'irSize', label: 'IR', value: project.specs.irSize },
   ];
-  const rowH = 44 * u;
-  const cardH = 82 * u + rows.length * rowH + 20 * u;
 
-  let cardX = 44 * u;
-  let cardY = isVertical ? h * 0.57 : 48 * u;
-  if (!isVertical) {
-    cardX = w - 52 * u - cardW;
-    cardY = hasPolaroidAbove ? 490 * u : 48 * u;
-  } else if (!hasPolaroidAbove) {
-    cardX = w - 42 * u - cardW;
-    cardY = 54 * u;
+  // When vertical AND Polaroid occupies top-right, render compact horizontal spec ribbon in bottom safe zone (>75%)
+  if (isVertical && hasPolaroidAbove) {
+    const cardW = w - 84 * u;
+    const cardH = 114 * u;
+    const cardX = 42 * u;
+    const cardY = h - 398 * u;
+
+    ctx.save();
+    ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
+    ctx.rotate(project.motionStyle.paperTilt ? -0.01 : 0);
+    const slideY = (1 - enter) * 24 * u;
+    ctx.translate(0, slideY);
+    ctx.globalAlpha = clamp01(enter * 1.25) * exit;
+
+    drawRuledPaperCard(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 10 * u, pal, false);
+
+    ctx.fillStyle = pal.terracotta;
+    ctx.font = `700 ${Math.round(16 * u)}px "${project.fontConfig.monoFont}", monospace`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(overlay.badgeText || 'TECHNICAL FACTORS', -cardW / 2 + 20 * u, -cardH / 2 + 22 * u);
+
+    ctx.fillStyle = pal.paperInk;
+    ctx.font = `700 ${Math.round(21 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
+    ctx.fillText(overlay.title || 'ค่าเทคนิค', -cardW / 2 + 260 * u, -cardH / 2 + 22 * u, cardW - 285 * u);
+
+    // Compact chip row inside bottom ribbon
+    let cx = -cardW / 2 + 18 * u;
+    const chipY = -cardH / 2 + 46 * u;
+    const chipH = 50 * u;
+    const gap = 10 * u;
+    const chipWidths = [0.17, 0.16, 0.21, 0.28, 0.18];
+    const availW = cardW - 36 * u - gap * (rows.length - 1);
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      const cw = availW * chipWidths[i];
+      const isHL = overlay.highlightField === r.key;
+      drawRoundedRectPath(ctx, cx, chipY, cw, chipH, 7 * u);
+      ctx.fillStyle = isHL ? pal.stickyYellow : '#EAE2D4';
+      ctx.fill();
+
+      ctx.fillStyle = isHL ? pal.stickyInk : pal.paperMuted;
+      ctx.font = `700 ${Math.round(14 * u)}px "${project.fontConfig.monoFont}", monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText(r.label, cx + cw / 2, chipY + 15 * u);
+
+      ctx.fillStyle = isHL ? pal.stickyInk : pal.paperInk;
+      ctx.font = `700 ${Math.round(17 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+      ctx.fillText(r.value, cx + cw / 2, chipY + 36 * u, cw - 10 * u);
+
+      cx += cw + gap;
+    }
+
+    ctx.restore();
+    return;
   }
+
+  // Vertical alone (Top-Right <= 19% height) OR 16:9 (Right sidebar >= 74% width)
+  const cardW = isVertical ? w * 0.46 : w * 0.24;
+  const rowH = isVertical ? 38 * u : 40 * u;
+  const cardH = 68 * u + rows.length * rowH + 14 * u;
+
+  const cardX = w - (isVertical ? 38 * u : 40 * u) - cardW;
+  const cardY = !isVertical && hasPolaroidAbove ? 442 * u : 38 * u;
 
   ctx.save();
   ctx.translate(cardX + cardW / 2, cardY + cardH / 2);
-  ctx.rotate(project.motionStyle.paperTilt ? -0.014 : 0);
-  const slideX = (1 - enter) * -32 * u;
+  ctx.rotate(project.motionStyle.paperTilt ? 0.014 : 0);
+  const slideX = (1 - enter) * 28 * u;
   ctx.translate(slideX, 0);
   ctx.globalAlpha = clamp01(enter * 1.25) * exit;
 
   drawRuledPaperCard(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 12 * u, pal, false);
 
   // Header strip
-  const headX = -cardW / 2 + 22 * u;
-  const headY = -cardH / 2 + 34 * u;
+  const headX = -cardW / 2 + 20 * u;
+  const headY = -cardH / 2 + 24 * u;
   ctx.fillStyle = pal.terracotta;
-  ctx.font = `700 ${Math.round(18 * u)}px "${project.fontConfig.monoFont}", monospace`;
+  ctx.font = `700 ${Math.round(16 * u)}px "${project.fontConfig.monoFont}", monospace`;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText(overlay.badgeText || 'TECHNICAL FACTORS', headX, headY);
 
   ctx.fillStyle = pal.paperInk;
-  ctx.font = `700 ${Math.round(25 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
-  ctx.fillText(overlay.title || 'ค่าเทคนิค', headX, headY + 30 * u, cardW - 44 * u);
+  ctx.font = `700 ${Math.round(22 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
+  ctx.fillText(overlay.title || 'ค่าเทคนิค', headX, headY + 26 * u, cardW - 40 * u);
 
-  let ry = -cardH / 2 + 88 * u;
+  let ry = -cardH / 2 + 72 * u;
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     const isHL = overlay.highlightField === r.key;
     const rowEnter = expoOut((localT - 0.08 - i * 0.05) / 0.3);
 
     if (isHL) {
-      drawRoundedRectPath(ctx, -cardW / 2 + 14 * u, ry, cardW - 28 * u, rowH - 6 * u, 6 * u);
+      drawRoundedRectPath(ctx, -cardW / 2 + 12 * u, ry, cardW - 24 * u, rowH - 5 * u, 6 * u);
       ctx.fillStyle = pal.stickyYellow;
       ctx.fill();
     } else {
       ctx.strokeStyle = 'rgba(130, 114, 96, 0.22)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(-cardW / 2 + 20 * u, ry + rowH - 6 * u);
-      ctx.lineTo(cardW / 2 - 20 * u, ry + rowH - 6 * u);
+      ctx.moveTo(-cardW / 2 + 18 * u, ry + rowH - 5 * u);
+      ctx.lineTo(cardW / 2 - 18 * u, ry + rowH - 5 * u);
       ctx.stroke();
     }
 
     ctx.save();
     ctx.globalAlpha *= clamp01(rowEnter);
     ctx.fillStyle = isHL ? pal.stickyInk : pal.paperMuted;
-    ctx.font = `700 ${Math.round(20 * u)}px "${project.fontConfig.monoFont}", monospace`;
+    ctx.font = `700 ${Math.round(18 * u)}px "${project.fontConfig.monoFont}", monospace`;
     ctx.textAlign = 'left';
-    ctx.fillText(r.label, -cardW / 2 + 24 * u, ry + (rowH - 6 * u) / 2);
+    ctx.fillText(r.label, -cardW / 2 + 20 * u, ry + (rowH - 5 * u) / 2);
 
     ctx.fillStyle = isHL ? pal.stickyInk : pal.paperInk;
-    ctx.font = `600 ${Math.round(21 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+    ctx.font = `600 ${Math.round(19 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
     ctx.textAlign = 'right';
-    ctx.fillText(r.value, cardW / 2 - 24 * u, ry + (rowH - 6 * u) / 2, cardW * 0.68);
+    ctx.fillText(r.value, cardW / 2 - 20 * u, ry + (rowH - 5 * u) / 2, cardW * 0.68);
     ctx.restore();
 
     ry += rowH;
@@ -673,6 +728,7 @@ function drawKeyPointStamp(
   sourceTime: number,
   overlay: OverlayItem,
   project: RadCutProject,
+  hasBottomTechRibbon: boolean,
   pal: ThemePalette
 ): void {
   const u = Math.min(w, h) / 1080;
@@ -686,14 +742,15 @@ function drawKeyPointStamp(
   const fillBg = isCaution ? pal.terracotta : pal.sage;
   const ink = isCaution ? pal.terracottaInk : pal.sageInk;
 
-  const boxW = isVertical ? w * 0.86 : w * 0.44;
-  const boxH = 138 * u;
-  const boxX = isVertical ? (w - boxW) / 2 : 54 * u;
-  const boxY = isVertical ? h - 418 * u : h - 324 * u;
+  // Strictly kept below 72% height in 9:16, or <= 26% width bottom-left in 16:9
+  const boxW = isVertical ? w * 0.86 : w * 0.24;
+  const boxH = 122 * u;
+  const boxX = isVertical ? (w - boxW) / 2 : 40 * u;
+  const boxY = isVertical ? h - (hasBottomTechRibbon ? 530 * u : 404 * u) : h - 220 * u;
 
   ctx.save();
   ctx.translate(boxX + boxW / 2, boxY + boxH / 2);
-  ctx.rotate(project.motionStyle.paperTilt ? (isCaution ? 0.015 : -0.012) : 0);
+  ctx.rotate(project.motionStyle.paperTilt ? (isCaution ? 0.014 : -0.012) : 0);
   const scale = (0.84 + 0.16 * enter) * (0.94 + 0.06 * exit);
   ctx.scale(scale, scale);
   ctx.globalAlpha = clamp01(enter * 1.25) * exit;
@@ -708,24 +765,24 @@ function drawKeyPointStamp(
 
   // Small pill label at top-left with breathing room
   const badge = (overlay.badgeText || (isCaution ? 'ระวัง' : 'CHECK')).toUpperCase();
-  ctx.font = `700 ${Math.round(16 * u)}px "${project.fontConfig.monoFont}", monospace`;
-  const bw = Math.min(200 * u, ctx.measureText(badge).width + 24 * u);
-  drawRoundedRectPath(ctx, -boxW / 2 + 22 * u, -boxH / 2 + 14 * u, bw, 28 * u, 5 * u);
+  ctx.font = `700 ${Math.round(15 * u)}px "${project.fontConfig.monoFont}", monospace`;
+  const bw = Math.min(boxW * 0.72, ctx.measureText(badge).width + 22 * u);
+  drawRoundedRectPath(ctx, -boxW / 2 + 18 * u, -boxH / 2 + 12 * u, bw, 26 * u, 5 * u);
   ctx.fillStyle = isCaution ? 'rgba(255, 249, 242, 0.22)' : 'rgba(24, 41, 20, 0.14)';
   ctx.fill();
   ctx.fillStyle = ink;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(badge, -boxW / 2 + 22 * u + bw / 2, -boxH / 2 + 28 * u);
+  ctx.fillText(badge, -boxW / 2 + 18 * u + bw / 2, -boxH / 2 + 25 * u);
 
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.round(28 * u)}px "${project.fontConfig.headingFont}", sans-serif`;
-  ctx.fillText(overlay.title || '', -boxW / 2 + 22 * u, -boxH / 2 + 68 * u, boxW - 44 * u);
+  ctx.font = `700 ${Math.round((isVertical ? 26 : 22) * u)}px "${project.fontConfig.headingFont}", sans-serif`;
+  ctx.fillText(overlay.title || '', -boxW / 2 + 18 * u, -boxH / 2 + 60 * u, boxW - 36 * u);
 
-  ctx.font = `500 ${Math.round(21 * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
+  ctx.font = `500 ${Math.round((isVertical ? 20 : 18) * u)}px "${project.fontConfig.bodyFont}", sans-serif`;
   ctx.globalAlpha *= 0.88;
-  ctx.fillText(overlay.body || '', -boxW / 2 + 22 * u, -boxH / 2 + 106 * u, boxW - 44 * u);
+  ctx.fillText(overlay.body || '', -boxW / 2 + 18 * u, -boxH / 2 + 95 * u, boxW - 36 * u);
 
   ctx.restore();
 }
@@ -1115,7 +1172,8 @@ export function renderFrameAtTime(
     );
   }
   if (activeStamp) {
-    drawKeyPointStamp(ctx, width, height, sourceTime, activeStamp, project, pal);
+    const hasBottomRibbon = height > width && Boolean(activePolaroid) && Boolean(activeTechSpec);
+    drawKeyPointStamp(ctx, width, height, sourceTime, activeStamp, project, hasBottomRibbon, pal);
   }
 
   // 3. Editorial Subtitles

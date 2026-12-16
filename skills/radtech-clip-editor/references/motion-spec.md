@@ -15,15 +15,17 @@
 - `springOut(t)`: `c1 = 1.55; c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)`
 - `easeOutCubic(t)`: `1 - Math.pow(1 - t, 3)`
 
-## Safe Zones
-- **9:16 (1080x1920):**
-  - Top Sticky Projection Tag: `x: 52, y: 64`
-  - Top-Right Reference Polaroid: `x: 560, y: 64, w: 468` (never overlaps center hands)
-  - Tech Spec Card (when active): top-right or lower-mid-left above subtitles (`y: 1120..1460`)
-  - Key Point / Caution Stamp: centered strip at `y: 1470`
-  - Editorial Subtitles: `y: 1580..1790` (bottom safe margin 130px)
-- **16:9 (1920x1080):**
-  - Top-Left Sticky Projection Tag: `x: 56, y: 48`
-  - Right-Side Reference Polaroid / Tech Spec Card: `x: 1380, y: 56, w: 480`
-  - Key Point / Caution Stamp: `x: 56, y: 780`
-  - Editorial Subtitles: centered at `y: 890..1020`
+## Zero-Occlusion Safe Zones (Protected Positioning Area)
+- **9:16 (1080x1920) — Protected Center Zone: `y: 26%..70%` (`500..1344`):**
+  - Top Sticky Projection Tag: `x: 42, y: 38, h: 78` (stays inside top 7%)
+  - Top-Right Reference Polaroid: `w: 410 (38%), x: 628, y: 38, h: <= 440` (bottom edge `<= 478`, strictly `< 25%`!)
+  - Tech Spec Card:
+    - Alone -> Top-Right `w: 496 (46%), y: 38, h: ~325` (`<= 19%`)
+    - Co-occurring with Polaroid -> Bottom Ribbon `x: 44, y: 1460, w: 992, h: 112` (strictly `> 75%`, above subtitles!)
+  - Key Point / Caution Stamp: `y: 1410..1530` (strictly `> 73%`, above subtitles)
+  - Editorial Subtitles: `y: 1580..1805` (bottom safe margin 115px)
+- **16:9 (1920x1080) — Protected Center Zone: `x: 26%..72%` (`500..1380`):**
+  - Top-Left Sticky Projection Tag: `x: 40, y: 38, w: <= 480 (25%)`
+  - Right-Side Reference Polaroid / Tech Spec Card: `w: 460 (24%), x: 1420` (strictly `>= 74%`!)
+  - Key Point / Caution Stamp: Bottom-Left `x: 40, y: 820, w: 480 (25%)` (strictly `<= 27%`)
+  - Editorial Subtitles: centered bottom `y: 900..1022`

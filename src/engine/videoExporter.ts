@@ -145,8 +145,7 @@ async function buildEditedAudioBuffer(
   const ctx = new AudioCtx({ sampleRate });
   try {
     const outBuffer = ctx.createBuffer(2, totalSamples, sampleRate);
-    if (!videoFile || project.isDemo || videoFile.size > 300 * 1024 * 1024) {
-      // Skip decoding oversized >300MB MOV audio buffers in browser memory
+    if (!videoFile || project.isDemo || videoFile.size > 1200 * 1024 * 1024) {
       return outBuffer;
     }
 
@@ -175,6 +174,39 @@ async function buildEditedAudioBuffer(
             gain = (sliceOutSamples - i) / Math.max(1, fadeSamples);
           }
           dstChan[dstIdx] = srcChan[srcIdx] * gain;
+        }
+      }
+    }
+
+    // Automatic speech loudness normalization + gentle limiter so classroom recordings stay clear
+    const ch0 = outBuffer.getChannelData(0);
+    const ch1 = outBuffer.getChannelData(1);
+    let peak = 0;
+    let sumSq = 0;
+    let count = 0;
+    for (const slice of slices) {
+      const s0 = Math.floor(slice.outputStart * sampleRate);
+      const s1 = Math.min(totalSamples, Math.floor(slice.outputEnd * sampleRate));
+      for (let i = s0; i < s1; i++) {
+        const a0 = Math.abs(ch0[i]);
+        const a1 = Math.abs(ch1[i]);
+        const m = a0 > a1 ? a0 : a1;
+        if (m > peak) peak = m;
+        sumSq += a0 * a0;
+        count++;
+      }
+    }
+
+    if (peak > 0.002 && count > 0) {
+      const rms = Math.sqrt(sumSq / count);
+      const targetRmsGain = 0.14 / Math.max(0.005, rms);
+      const maxSafeGain = 0.9 / peak;
+      const boostGain = Math.max(1.0, Math.min(4.5, targetRmsGain, maxSafeGain * 1.4));
+      if (boostGain > 1.05) {
+        const normDiv = Math.tanh(1.15);
+        for (let i = 0; i < totalSamples; i++) {
+          ch0[i] = Math.tanh(ch0[i] * boostGain * 1.15) / normDiv;
+          ch1[i] = Math.tanh(ch1[i] * boostGain * 1.15) / normDiv;
         }
       }
     }
@@ -378,6 +410,7 @@ async function exportWithWebCodecs(
 
 async function exportWithMediaRecorderFallback(
   project: RadCutProject,
+  videoFile: File | null,
   videoEl: HTMLVideoElement | null,
   assetImageMap: Map<string, HTMLImageElement>,
   resolution: ExportResolution,
@@ -407,6 +440,31 @@ async function exportWithMediaRecorderFallback(
   ];
   const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
   const stream = canvas.captureStream(fps);
+
+  // Attach edited professor audio track to MediaRecorder fallback stream when available
+  let fallbackAudioCtx: AudioContext | null = null;
+  let fallbackAudioSrc: AudioBufferSourceNode | null = null;
+  const audioBuffer = await buildEditedAudioBuffer(project, videoFile, 48000);
+  if (audioBuffer) {
+    try {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      fallbackAudioCtx = new AudioCtx({ sampleRate: 48000 });
+      const dest = fallbackAudioCtx.createMediaStreamDestination();
+      const src = fallbackAudioCtx.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(dest);
+      for (const track of dest.stream.getAudioTracks()) {
+        stream.addTrack(track);
+      }
+      fallbackAudioSrc = src;
+    } catch {
+      fallbackAudioCtx?.close().catch(() => undefined);
+      fallbackAudioCtx = null;
+    }
+  }
+
   const chunks: BlobPart[] = [];
 
   const recorder = new MediaRecorder(
@@ -423,28 +481,39 @@ async function exportWithMediaRecorderFallback(
   });
 
   recorder.start(250);
+  fallbackAudioSrc?.start();
 
-  for (let i = 0; i < totalFrames; i++) {
-    if (signal.aborted) {
-      recorder.stop();
-      throw new Error('EXPORT_ABORTED');
+  try {
+    for (let i = 0; i < totalFrames; i++) {
+      if (signal.aborted) {
+        recorder.stop();
+        throw new Error('EXPORT_ABORTED');
+      }
+      const outTime = i / fps;
+      const phase = outputTimeToPhase(project, outTime, true);
+      if (phase.phase === 'video' && videoEl && !project.isDemo) {
+        await seekVideoElement(videoEl, phase.sourceTime);
+      }
+      renderFrameAtTime(ctx, width, height, outTime, project, videoEl, assetImageMap, true);
+      onProgress({
+        percent: Math.min(97, Math.round(((i + 1) / totalFrames) * 96)),
+        stage: `กำลังบันทึก Fallback (${i + 1}/${totalFrames})...`,
+        frame: i + 1,
+        totalFrames,
+      });
+      await new Promise((r) => setTimeout(r, 1000 / fps));
     }
-    const outTime = i / fps;
-    const phase = outputTimeToPhase(project, outTime, true);
-    if (phase.phase === 'video' && videoEl && !project.isDemo) {
-      await seekVideoElement(videoEl, phase.sourceTime);
+
+    recorder.stop();
+  } finally {
+    try {
+      fallbackAudioSrc?.stop();
+    } catch {
+      // ignore if already stopped
     }
-    renderFrameAtTime(ctx, width, height, outTime, project, videoEl, assetImageMap, true);
-    onProgress({
-      percent: Math.min(97, Math.round(((i + 1) / totalFrames) * 96)),
-      stage: `กำลังบันทึก Fallback (${i + 1}/${totalFrames})...`,
-      frame: i + 1,
-      totalFrames,
-    });
-    await new Promise((r) => setTimeout(r, 1000 / fps));
+    await fallbackAudioCtx?.close().catch(() => undefined);
   }
 
-  recorder.stop();
   const blob = await donePromise;
   const isMp4 = /mp4/i.test(blob.type);
 
@@ -497,6 +566,7 @@ export async function exportProjectVideo(
     });
     return exportWithMediaRecorderFallback(
       project,
+      videoFile,
       videoEl,
       assetImageMap,
       resolution,
