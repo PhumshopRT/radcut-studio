@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RadTechClipStoryboard",
+  "type": "object",
+  "required": ["specs", "segments", "overlays", "subtitles"],
+  "properties": {
+    "specs": {
+      "type": "object",
+      "required": ["projectionName", "thaiTitle", "region"],
+      "properties": {
+        "projectionName": { "type": "string" },
+        "thaiTitle": { "type": "string" },
+        "region": { "type": "string" },
+        "kvp": { "type": "string" },
+        "mas": { "type": "string" },
+        "sid": { "type": "string" },
+        "cr": { "type": "string" },
+        "irSize": { "type": "string" },
+        "grid": { "type": "string" },
+        "respiration": { "type": "string" },
+        "positioningNotes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["start", "end", "keep", "label", "kind"],
+        "properties": {
+          "start": { "type": "number", "minimum": 0 },
+          "end": { "type": "number", "minimum": 0 },
+          "keep": { "type": "boolean" },
+          "label": { "type": "string" },
+          "kind": { "type": "string", "enum": ["speech", "silence", "offtopic"] }
+        }
+      }
+    },
+    "overlays": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "startTime", "endTime", "title", "body", "badgeText"],
+        "properties": {
+          "kind": { "type": "string", "enum": ["referenceImage", "techSpec", "keyPoint", "caution"] },
+          "startTime": { "type": "number", "minimum": 0 },
+          "endTime": { "type": "number", "minimum": 0 },
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "badgeText": { "type": "string" },
+          "assetIndex": { "type": ["integer", "null"], "minimum": 0 },
+          "pinX": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "pinY": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "highlightField": {
+            "type": ["string", "null"],
+            "enum": ["kvp", "mas", "sid", "cr", "irSize", "grid", "respiration", null]
+          }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["startTime", "endTime", "text"],
+        "properties": {
+          "startTime": { "type": "number", "minimum": 0 },
+          "endTime": { "type": "number", "minimum": 0 },
+          "text": { "type": "string" },
+          "keywords": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

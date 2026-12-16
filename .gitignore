@@ -1,0 +1,11 @@
+node_modules
+dist
+output
+.DS_Store
+*.local
+*.mp4
+*.mov
+*.MOV
+.env
+.env.*
+!.env.example

@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --rc-bg: #121110;
+    --rc-rail: #1a1816;
+    --rc-surface: #24211e;
+    --rc-surface-hover: #2d2925;
+    --rc-border: #342f2a;
+    --rc-border-strong: #49423a;
+    --rc-ink: #f2ede4;
+    --rc-ink-muted: #b3aa9e;
+    --rc-ink-dim: #887f74;
+    --rc-accent: #e8b949;
+    --rc-accent-ink: #19150f;
+    --rc-keep: #7eb878;
+    --rc-cut: #d95b46;
+  }
+
+  html,
+  body {
+    background-color: var(--rc-bg);
+    color: var(--rc-ink);
+    font-family: "IBM Plex Sans Thai", "Anuphan", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--rc-accent);
+    outline-offset: 2px;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom subtle warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--rc-rail);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--rc-border-strong);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #61584d;
+}
+
+.cut-stripe-bg {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(217, 91, 70, 0.16),
+    rgba(217, 91, 70, 0.16) 6px,
+    rgba(26, 24, 22, 0.5) 6px,
+    rgba(26, 24, 22, 0.5) 12px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
